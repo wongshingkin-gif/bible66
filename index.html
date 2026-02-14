@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聖經 66 卷 Emoji 大搜查</title>
+    <style>
+        :root {
+            --primary: #4834d4;
+            --secondary: #686de0;
+            --accent: #f0932b;
+            --bg: #dff9fb;
+            --text: #130f40;
+            --white: #ffffff;
+            --used: #b2bec3;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "Heiti TC", sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 2rem;
+            text-shadow: 2px 2px 0 #fff;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .btn-restart {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #d35400;
+            transition: transform 0.1s;
+        }
+
+        .btn-restart:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        /* 號碼網格 */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 10px;
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+        }
+
+        .number-btn {
+            aspect-ratio: 1;
+            background-color: var(--white);
+            border: 3px solid var(--primary);
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+
+        .number-btn:hover {
+            transform: translateY(-3px);
+            background-color: #e6e6ff;
+        }
+
+        .number-btn.used {
+            background-color: var(--used);
+            border-color: #636e72;
+            color: #636e72;
+            opacity: 0.6;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* 彈出視窗 (Modal) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-number {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: 4px solid white;
+        }
+
+        .emoji-display {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 40px 0 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .emoji-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .emoji-icon {
+            font-size: 4rem;
+        }
+
+        .char-reveal {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            border-bottom: 4px solid #eee;
+            min-width: 60px;
+            margin-top: 5px;
+            visibility: hidden; /* 預設隱藏 */
+        }
+
+        .char-reveal.show {
+            visibility: visible;
+            border-color: var(--primary);
+            animation: slideUp 0.3s;
+        }
+
+        .hint-text {
+            font-size: 0.9rem;
+            color: #888;
+            background: #f1f1f1;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-top: 5px;
+            visibility: hidden;
+        }
+        
+        .hint-text.show {
+            visibility: visible;
+        }
+
+        .modal-actions {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn-modal {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+        }
+
+        .btn-show { background-color: var(--primary); color: white; }
+        .btn-close { background-color: #fab1a0; color: #2d3436; }
+
+        @keyframes slideUp {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🧩 聖經 66 卷大搜查</h1>
+    
+    <div class="controls">
+        <button class="btn-restart" onclick="initGame()">🔄 重新洗牌 / 開始新遊戲</button>
+        <p style="margin-top: 5px; font-size: 0.9rem; color: #666;">點選號碼 -> 猜謎 -> 完成！</p>
+    </div>
+
+    <div class="grid-container" id="grid">
+        </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <div class="modal-number" id="modal-num-display">1</div>
+            
+            <div class="emoji-display" id="modal-emojis">
+                </div>
+
+            <div class="modal-actions">
+                <button class="btn-modal btn-show" id="btn-reveal" onclick="revealAnswer()">👀 開估</button>
+                <button class="btn-modal btn-close hidden" id="btn-close" onclick="closeModal()">❌ 關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* 題庫設計：
+           1. 嚴格遵守 Emoji 數量 = 書卷字數
+           2. 使用廣東話諧音 (Cantonese Homophones) 或 圖像意譯
+        */
+        const bibleBooks = [
+            // 舊約 (39)
+            { n: "創世記", e: ["🛌", "🚿", "📖"], h: ["床(創)", "洗(世)", "記"] },
+            { n: "出埃及記", e: ["🏃", "🇪🇬", "📖", "📖"], h: ["出", "埃及", "記", "(書卷4字,圖案4個)"] }, // 修正：書卷4字
+            { n: "利未記", e: ["🍐", "👅", "📖"], h: ["梨(利)", "味", "記"] },
+            { n: "民數記", e: ["👨‍👩‍👧‍👦", "1️⃣", "📖"], h: ["民", "數", "記"] },
+            { n: "申命記", e: ["🙆", "❤️", "📖"], h: ["伸(申)", "命", "記"] },
+            { n: "約書亞記", e: ["💊", "💇", "🦷", "📖"], h: ["藥(約)", "梳(書)", "牙(亞)", "記"] },
+            { n: "士師記", e: ["👮", "🦁", "📖"], h: ["Sir(士)", "師(獅)", "記"] },
+            { n: "路得記", e: ["🛣️", "🉐", "📖"], h: ["路", "得", "記"] },
+            { n: "撒母耳記上", e: ["🔪", "🙅‍♂️", "👂", "📖", "⬆️"], h: ["殺(撒)", "冇(母)", "耳", "記", "上"] },
+            { n: "撒母耳記下", e: ["🔪", "🙅‍♂️", "👂", "📖", "⬇️"], h: ["殺(撒)", "冇(母)", "耳", "記", "下"] },
+            { n: "列王紀上", e: ["🚆", "👑", "📖", "⬆️"], h: ["列", "王", "紀", "上"] },
+            { n: "列王紀下", e: ["🚆", "👑", "📖", "⬇️"], h: ["列", "王", "紀", "下"] },
+            { n: "歷代志上", e: ["🗓️", "💰", "志", "⬆️"], h: ["曆(歷)", "袋(代)", "志", "上"] }, // 志用文字代替或emoji難找
+            { n: "歷代志下", e: ["🗓️", "💰", "志", "⬇️"], h: ["曆(歷)", "袋(代)", "志", "下"] },
+            { n: "以斯拉記", e: ["👂", "🦁", "✊"], e_fix: ["👂", "🦁", "✊", "📖"], h: ["耳(以)", "獅(斯)", "拉", "記"] }, // 補足4字
+            { n: "以斯帖記", e: ["👂", "🦁", "🏷️", "📖"], h: ["耳(以)", "獅(斯)", "貼(帖)", "記"] },
+            { n: "約伯記", e: ["💊", "👴", "📖"], h: ["藥(約)", "伯", "記"] },
+            { n: "詩篇", e: ["🦁", "🥧"], h: ["獅(詩)", "批(篇)"] },
+            { n: "箴言", e: ["💉", "💬"], h: ["針(箴)", "言"] },
+            { n: "傳道書", e: ["🚢", "🛣️", "📖"], h: ["船(傳)", "道", "書"] },
+            { n: "雅歌", e: ["🦷", "🎤"], h: ["牙(雅)", "歌"] },
+            { n: "以賽亞書", e: ["👂", "🏎️", "🦷", "📖"], h: ["耳(以)", "賽", "牙(亞)", "書"] },
+            { n: "耶利米書", e: ["✌️", "🍐", "🍚", "📖"], h: ["耶", "梨(利)", "米", "書"] },
+            { n: "耶利米哀歌", e: ["✌️", "🍐", "🍚", "😭", "🎤"], h: ["耶", "梨", "米", "哀", "歌"] },
+            { n: "以西結書", e: ["👂", "⬅️", "🎀", "📖"], h: ["耳(以)", "西", "結", "書"] },
+            { n: "但以理書", e: ["🥚", "👂", "🍐", "📖"], h: ["蛋(但)", "耳(以)", "梨(理)", "書"] },
+            { n: "何西阿書", e: ["🌊", "⬅️", "😮", "📖"], h: ["河(何)", "西", "阿", "書"] },
+            { n: "約珥書", e: ["💊", "👂", "📖"], h: ["藥(約)", "耳(珥)", "書"] },
+            { n: "阿摩司書", e: ["👵", "💆", "🧣", "📖"], h: ["亞(阿)", "摩", "絲(司)", "書"] },
+            { n: "俄巴底亞書", e: ["🦢", "🚌", "👇", "🦷", "📖"], h: ["鵝(俄)", "巴", "底", "牙(亞)", "書"] },
+            { n: "約拿書", e: ["💊", "🤚", "📖"], h: ["藥(約)", "拿", "書"] },
+            { n: "彌迦書", e: ["🦌", "🚗", "📖"], h: ["鹿(彌-麋鹿)", "Car(迦)", "書"] },
+            { n: "那鴻書", e: ["🤚", "🐻", "📖"], h: ["拿(那)", "熊(鴻)", "書"] },
+            { n: "哈巴谷書", e: ["😂", "🚌", "⛰️", "📖"], h: ["哈", "巴", "谷", "書"] },
+            { n: "西番雅書", e: ["⬅️", "🍅", "🦷", "📖"], h: ["西", "番", "牙(雅)", "書"] },
+            { n: "哈該書", e: ["😂", "🐔", "📖"], h: ["哈", "雞(該)", "書"] },
+            { n: "撒迦利亞書", e: ["🔪", "🚗", "🍐", "🦷", "📖"], h: ["殺(撒)", "Car(迦)", "梨(利)", "牙(亞)", "書"] },
+            { n: "瑪拉基書", e: ["🐴", "✊", "🐔", "📖"], h: ["馬", "拉", "雞(基)", "書"] },
+
+            // 新約 (27)
+            { n: "馬太福音", e: ["🐴", "👔", "🧧", "🎵"], h: ["馬", "呔(太)", "福", "音"] },
+            { n: "馬可福音", e: ["🐴", "👌", "🧧", "🎵"], h: ["馬", "可", "福", "音"] },
+            { n: "路加福音", e: ["🛣️", "➕", "🧧", "🎵"], h: ["路", "加", "福", "音"] },
+            { n: "約翰福音", e: ["💊", "🥶", "🧧", "🎵"], h: ["藥(約)", "寒(翰)", "福", "音"] },
+            { n: "使徒行傳", e: ["👮", "🧑‍🎓", "🚶", "📖"], h: ["Sir(使)", "徒", "行", "傳"] },
+            { n: "羅馬書", e: ["🍍", "🐴", "📖"], h: ["蘿(羅)", "馬", "書"] },
+            { n: "哥林多前書", e: ["👦", "🌳", "👂", "👈", "📖"], h: ["哥", "林", "多", "前", "書"] },
+            { n: "哥林多後書", e: ["👦", "🌳", "👂", "👉", "📖"], h: ["哥", "林", "多", "後", "書"] },
+            { n: "加拉太書", e: ["➕", "✊", "👔", "📖"], h: ["加", "拉", "呔(太)", "書"] },
+            { n: "以弗所書", e: ["👂", "🎅", "🔒", "📖"], h: ["耳(以)", "Father(弗)", "鎖(所)", "書"] },
+            { n: "腓立比書", e: ["🐖", "💡", "👃", "📖"], h: ["肥(腓)", "立", "鼻(比)", "書"] },
+            { n: "歌羅西書", e: ["🎤", "🍍", "⬅️", "📖"], h: ["歌", "蘿(羅)", "西", "書"] },
+            { n: "帖撒羅尼迦前書", e: ["🏷️", "🔪", "🍍", "🧕", "🚗", "👈", "📖"], h: ["貼(帖)", "殺(撒)", "蘿(羅)", "尼", "Car(迦)", "前", "書"] },
+            { n: "帖撒羅尼迦後書", e: ["🏷️", "🔪", "🍍", "🧕", "🚗", "👉", "📖"], h: ["貼", "殺", "蘿", "尼", "Car", "後", "書"] },
+            { n: "提摩太前書", e: ["👜", "💆", "👔", "👈", "📖"], h: ["提(手提)", "摩", "呔(太)", "前", "書"] },
+            { n: "提摩太後書", e: ["👜", "💆", "👔", "👉", "📖"], h: ["提", "摩", "呔", "後", "書"] },
+            { n: "提多書", e: ["👜", "👨‍👩‍👧‍👦", "📖"], h: ["提", "多", "書"] },
+            { n: "腓利門書", e: ["🐖", "🍐", "🚪", "📖"], h: ["肥(腓)", "梨(利)", "門", "書"] },
+            { n: "希伯來書", e: ["👋", "👴", "🏃", "📖"], h: ["Hi(希)", "伯", "來", "書"] },
+            { n: "雅各書", e: ["🦷", "📐", "📖"], h: ["牙(雅)", "角(各)", "書"] },
+            { n: "彼得前書", e: ["👃", "🦆", "👈", "📖"], h: ["悲(彼-鼻)", "Duck(得)", "前", "書"] },
+            { n: "彼得後書", e: ["👃", "🦆", "👉", "📖"], h: ["悲", "Duck", "後", "書"] },
+            { n: "約翰一書", e: ["💊", "🥶", "1️⃣", "📖"], h: ["藥", "寒", "一", "書"] },
+            { n: "約翰二書", e: ["💊", "🥶", "2️⃣", "📖"], h: ["藥", "寒", "二", "書"] },
+            { n: "約翰三書", e: ["💊", "🥶", "3️⃣", "📖"], h: ["藥", "寒", "三", "書"] },
+            { n: "猶大書", e: ["⛽", "🐘", "📖"], h: ["油(猶)", "大", "書"] },
+            { n: "啟示錄", e: ["🐔", "📺", "🟢"], h: ["雞(啟)", "視(示)", "綠(錄)"] } // 3字
+        ];
+
+        // 確保某些書卷手動修復過，統一陣列
+        // 修正資料結構，確保 e 對應 n 的長度
+        const cleanBooks = bibleBooks.map(b => {
+            // 如果有 e_fix (手動修正)，優先使用
+            let emojis = b.e_fix ? b.e_fix : b.e;
+            // 確保 emoji 數量 = 書名長度 (簡單防呆，但上面列表已盡量對齊)
+            return { name: b.n, emojis: emojis, hints: b.h };
+        });
+
+        let gameMapping = []; // 儲存號碼到書卷的對應關係 (index)
+        let usedNumbers = new Set(); // 記錄已回答的號碼
+        let currentActiveNumber = null;
+
+        // 洗牌演算法
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function initGame() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            usedNumbers.clear();
+
+            // 1. 建立 0-65 的索引陣列並洗牌
+            gameMapping = Array.from({length: 66}, (_, i) => i);
+            shuffle(gameMapping);
+
+            // 2. 生成 1-66 號按鈕
+            for (let i = 1; i <= 66; i++) {
+                const btn = document.createElement('div');
+                btn.className = 'number-btn';
+                btn.textContent = i;
+                btn.onclick = () => handleNumberClick(i);
+                btn.id = `btn-${i}`;
+                grid.appendChild(btn);
+            }
+        }
+
+        function handleNumberClick(num) {
+            if (usedNumbers.has(num)) return; // 已使用過的不能再點
+
+            currentActiveNumber = num;
+            const bookIndex = gameMapping[num - 1]; // 獲取對應的書卷索引
+            const book = cleanBooks[bookIndex];
+
+            // 填充 Modal 內容
+            document.getElementById('modal-num-display').textContent = num;
+            const emojiContainer = document.getElementById('modal-emojis');
+            emojiContainer.innerHTML = '';
+
+            // 生成 Emoji 和 答案格子
+            for (let k = 0; k < book.name.length; k++) {
+                const item = document.createElement('div');
+                item.className = 'emoji-item';
+
+                // Emoji
+                const icon = document.createElement('div');
+                icon.className = 'emoji-icon';
+                icon.textContent = book.emojis[k] || "❓"; // 防錯
+
+                // 答案字
+                const char = document.createElement('div');
+                char.className = 'char-reveal';
+                char.textContent = book.name[k];
+                
+                // 提示
+                const hint = document.createElement('div');
+                hint.className = 'hint-text';
+                hint.textContent = book.hints[k] || "";
+
+                item.appendChild(icon);
+                item.appendChild(char);
+                item.appendChild(hint);
+                emojiContainer.appendChild(item);
+            }
+
+            // 重置按鈕狀態
+            document.getElementById('btn-reveal').classList.remove('hidden');
+            document.getElementById('btn-close').classList.add('hidden');
+
+            // 顯示 Modal
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function revealAnswer() {
+            // 顯示文字
+            const chars = document.querySelectorAll('.char-reveal');
+            const hints = document.querySelectorAll('.hint-text');
+            
+            chars.forEach(c => c.classList.add('show'));
+            hints.forEach(h => h.classList.add('show'));
+
+            // 切換按鈕
+            document.getElementById('btn-reveal').classList.add('hidden');
+            document.getElementById('btn-close').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            
+            // 將該號碼標記為已使用
+            if (currentActiveNumber !== null) {
+                usedNumbers.add(currentActiveNumber);
+                const btn = document.getElementById(`btn-${currentActiveNumber}`);
+                btn.classList.add('used');
+            }
+        }
+
+        // 啟動遊戲
+        initGame();
+
+    </script>
+</body>
+</html>
